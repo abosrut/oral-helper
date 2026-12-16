@@ -1,0 +1,13 @@
+.DS_Store
+dist/
+build/
+.cache/
+*.bin
+*.log
+*.app/
+*.zip
+*.pdb
+*.user
+*.env
+*.wav
+*.dmg

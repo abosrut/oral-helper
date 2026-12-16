@@ -1,0 +1,27 @@
+name: Windows x64
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile, test and verify the embedded application
+        shell: powershell
+        run: .\build.ps1
+      - name: Verify the official Windows archive with the installer code
+        shell: powershell
+        run: |
+          Invoke-WebRequest 'https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.2/whisper-bin-x64.zip' -OutFile dist/whisper.zip
+          .\dist\Integration.exe dist/integration dist/whisper.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Archive check failed' }
+          .\dist\integration\whisper\whisper-cli.exe --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OralHelper-Windows-x64
+          path: dist/Setup.exe
+          if-no-files-found: error
